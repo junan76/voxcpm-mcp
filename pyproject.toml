@@ -7,6 +7,10 @@ name = "voxcpm-mcp"
 version = "0.1.0"
 description = "MCP server for text-to-speech and voice cloning with VoxCPM-0.5B"
 readme = "README.md"
+license = { file = "LICENSE" }
+classifiers = [
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+]
 requires-python = ">=3.10,<3.13"
 # NOTE: keep this list in sync with the dependency-caching layer in the Dockerfile.
 dependencies = [
