@@ -1,0 +1,55 @@
+# Two profiles: `cpu` (portable, incl. Apple Silicon) and `gpu` (NVIDIA, amd64).
+#   CPU:  docker compose --profile cpu up --build
+#   GPU:  docker compose --profile gpu up --build
+#
+# Two named volumes, kept separate on purpose:
+#   voxcpm-hf   -> /hf   the ~1-2GB HuggingFace model cache (downloaded once)
+#   voxcpm-data -> /data generated audio + the voice library
+services:
+  voxcpm-cpu:
+    profiles: ["cpu"]
+    build:
+      context: .
+      args:
+        TORCH_INDEX_URL: https://download.pytorch.org/whl/cpu
+    image: voxcpm-mcp:cpu
+    ports:
+      - "8000:8000"
+    volumes:
+      - voxcpm-hf:/hf
+      - voxcpm-data:/data
+    environment:
+      # Set to your externally reachable URL when behind a proxy/other host.
+      VOXCPM_PUBLIC_BASE_URL: ""
+      VOXCPM_DEVICE: auto
+      VOXCPM_OUTPUT_TTL_SEC: "3600"
+    restart: unless-stopped
+
+  voxcpm-gpu:
+    profiles: ["gpu"]
+    build:
+      context: .
+      args:
+        TORCH_INDEX_URL: https://download.pytorch.org/whl/cu130
+    image: voxcpm-mcp:cuda
+    ports:
+      - "8000:8000"
+    volumes:
+      - voxcpm-hf:/hf
+      - voxcpm-data:/data
+    environment:
+      VOXCPM_PUBLIC_BASE_URL: ""
+      VOXCPM_DEVICE: auto
+      VOXCPM_OUTPUT_TTL_SEC: "3600"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+
+volumes:
+  voxcpm-hf:
+  voxcpm-data:

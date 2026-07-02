@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Runtime data (generated audio + voice library) and logs
+data/
+server.log
+*.log
+
+# OS / editor
+.DS_Store
